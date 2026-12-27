@@ -44,6 +44,8 @@ This PR adds:
 2. Confirm the home page links point to real pages.
 3. Confirm the custom 404 page exists and routes cleanly.
 4. Confirm README and AGENTS reflect the current repo structure.
+5. After a style change, look at the home page, a guide with a table and a diagram, and the 404 page, in dark and light mode, on a phone and a wide screen.
+6. Confirm links to other websites open in a new tab and have a dashed underline.
 
 ## Current gate for this repo
 

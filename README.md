@@ -13,6 +13,7 @@ Production domain:
 - Starlight
 - static output for Cloudflare Pages
 - Mermaid diagrams in ```` ```mermaid ```` code blocks (drawn during the build by `src/plugins/remark-mermaid.mjs`)
+- links to other websites open in a new tab, with a dashed underline (`src/plugins/rehype-external-links.mjs`)
 
 ## Project structure
 
@@ -23,16 +24,18 @@ Production domain:
 │   └── fonts/                 # website font files reused by the docs theme
 ├── src/
 │   ├── assets/                # Astro-managed images (used by Starlight config)
+│   ├── components/            # home page, logo drawing, and top bar icons
 │   ├── content/
 │   │   └── docs/              # documentation content
 │   │       ├── core/
 │   │       ├── star-atlas/
 │   │       ├── websites/      # OAuth guide for third-party websites
-│   │       └── index.mdx
+│   │       └── index.mdx      # title and description only; see components/Home.astro
 │   ├── pages/
 │   │   └── 404.astro          # custom 404 page
+│   ├── plugins/               # diagrams and links to other websites
 │   └── styles/
-│       └── custom.css         # brand-level Starlight overrides
+│       └── custom.css         # the theme: color tokens for dark and light mode, and Starlight overrides
 ├── astro.config.mjs
 └── package.json
 ```
@@ -72,7 +75,9 @@ npm run preview
 
 - The site URL is configured as `https://docs.astralpass.com` in `astro.config.mjs`.
 - Starlight's site logo uses an Astro-managed asset from `src/assets/`.
-- Public brand files remain in `public/brand/` for direct URL use on pages like the home hero and the custom 404.
-- Website font files are mirrored into `public/fonts/` so the docs theme can reuse the same `MicrogrammaExt` and `Orbitron` faces as the main AstralPass site.
-- The logo currently exists in both `src/assets/` and `public/brand/` on purpose because Starlight config needs an Astro-managed image while page-level direct URLs are simpler from `public/`.
+- Public brand files remain in `public/brand/` for direct URL use.
+- The home page (`src/components/Home.astro`) lists the pages in the sidebar, with the `description` of each page.
+- Each sidebar section has its own color: `--ap-line-1`, `-2` and `-3` in `custom.css`. A fourth section needs a fourth color there.
+- The slogan on the home page uses `MicrogrammaExt` from `public/fonts/`, as on the main AstralPass site. All other text uses Overpass and Overpass Mono.
+- The logo exists in both `src/assets/` (SVG, for the top bar) and `public/brand/` (PNG, for direct URLs) on purpose.
 - Copy should stay practical and user-facing. Avoid turning end-user docs into internal architecture notes.
