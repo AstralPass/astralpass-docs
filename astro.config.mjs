@@ -1,11 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { remarkMermaid } from './src/plugins/remark-mermaid.mjs';
 import logoDark from './src/assets/logo-white.png';
 import logoLight from './src/assets/logo-color.png';
 
 export default defineConfig({
 	site: 'https://docs.astralpass.com',
+	markdown: { remarkPlugins: [remarkMermaid] },
 	integrations: [
 		starlight({
 			disable404Route: true,
@@ -46,6 +48,10 @@ export default defineConfig({
 						},
 						{ label: 'Glossary', slug: 'star-atlas/glossary' },
 					],
+				},
+				{
+					label: 'For Website Owners',
+					items: [{ label: 'Add AstralPass Login', slug: 'websites/add-astralpass-login' }],
 				},
 			],
 		}),
