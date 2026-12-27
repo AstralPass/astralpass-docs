@@ -12,7 +12,7 @@ Production domain:
 - Astro
 - Starlight
 - static output for Cloudflare Pages
-- Mermaid diagrams in ```` ```mermaid ```` code blocks (`astro-mermaid`)
+- Mermaid diagrams in ```` ```mermaid ```` code blocks (drawn during the build by `src/plugins/remark-mermaid.mjs`)
 
 ## Project structure
 

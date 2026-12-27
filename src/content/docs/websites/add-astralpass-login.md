@@ -23,21 +23,23 @@ This way of working is called **OAuth 2.0**. It is the same idea behind buttons 
 
 ```mermaid
 sequenceDiagram
-    actor V as Visitor
+    participant V as Visitor
     participant W as Your website
     participant A as AstralPass
-    V->>W: Clicks "Login with AstralPass"
-    W->>V: Sends them to AstralPass
+    V->>W: Clicks the button
+    W->>V: Go to AstralPass
     V->>A: Signs in with Discord
-    A->>A: Checks your requirements
-    A->>V: Sends them back with a one-time code
-    V->>W: Arrives with the code
-    W->>A: Is this code real? (code + client secret)
-    A->>W: Yes, here is an access token
-    W->>A: Who is this? (access token)
-    A->>W: An ID for this visitor
+    A->>A: Checks your rules
+    A->>V: Go back, with this code
+    V->>W: Here is my code
+    W->>A: Is this code real?
+    A->>W: Yes, here is a token
+    W->>A: Who is this?
+    A->>W: The visitor's ID
     W->>V: Welcome in!
 ```
+
+The four steps between your website and AstralPass happen behind the scenes, from server to server. That is where your website proves who it is, with its client secret.
 
 If the visitor doesn't meet your requirements, AstralPass sends them back with an error instead of a code.
 

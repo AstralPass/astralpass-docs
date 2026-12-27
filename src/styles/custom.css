@@ -341,3 +341,46 @@ header.top-header {
 	color: #181533;
 	font-weight: 600;
 }
+/* Mermaid diagrams, drawn during the build. The names with an underscore are the renderer's. */
+.diagram {
+	overflow-x: auto;
+	margin: 0;
+	padding: 1rem;
+	border: 1px solid var(--ap-border);
+	border-radius: 0.75rem;
+	background: var(--sl-color-bg);
+}
+
+.diagram svg {
+	--_text: var(--ap-text);
+	--_text-sec: var(--ap-text);
+	--_text-muted: var(--ap-text);
+	--_text-faint: var(--ap-text-soft);
+	--_line: var(--ap-text-muted);
+	--_arrow: var(--ap-accent);
+	--_node-fill: var(--sl-color-accent-low);
+	--_node-stroke: var(--ap-accent);
+	--_group-fill: transparent;
+	--_group-hdr: var(--ap-surface-2);
+	--_inner-stroke: var(--ap-border);
+	--_key-badge: var(--ap-surface-2);
+
+	display: block;
+	width: 100%;
+	min-width: 30rem;
+	max-width: 44rem;
+	height: auto;
+	margin-inline: auto;
+	font-family: var(--ap-font-body);
+}
+
+/* Keeps labels readable where they cross a line. */
+.diagram text {
+	stroke: var(--sl-color-bg);
+	stroke-width: 4px;
+	paint-order: stroke;
+}
+
+.diagram .actor text {
+	stroke: none;
+}

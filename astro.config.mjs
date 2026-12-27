@@ -1,15 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import mermaid from 'astro-mermaid';
+import { remarkMermaid } from './src/plugins/remark-mermaid.mjs';
 import logoDark from './src/assets/logo-white.png';
 import logoLight from './src/assets/logo-color.png';
 
 export default defineConfig({
 	site: 'https://docs.astralpass.com',
+	markdown: { remarkPlugins: [remarkMermaid] },
 	integrations: [
-		// Must come before Starlight, which would otherwise show the diagram as a code block.
-		mermaid({ autoTheme: true }),
 		starlight({
 			disable404Route: true,
 			title: 'AstralPass Docs',
