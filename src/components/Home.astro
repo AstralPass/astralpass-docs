@@ -1,0 +1,103 @@
+---
+// The home page. It lists the sidebar's sections, with each page's description.
+import { getCollection } from 'astro:content';
+import Mark from './Mark.astro';
+
+const docs = await getCollection('docs');
+const topics = Astro.locals.starlightRoute.sidebar.flatMap((group) =>
+	group.type === 'group'
+		? {
+				label: group.label,
+				pages: group.entries.flatMap((page) =>
+					page.type === 'link'
+						? {
+								label: page.label,
+								href: page.href,
+								description: docs.find((doc) => page.href === `/${doc.id}/`)?.data.description,
+							}
+						: [],
+				),
+			}
+		: [],
+);
+
+const summary =
+	'AstralPass helps DACs and players connect Discord identity, wallet ownership, and Star Atlas membership or profile data in one place.';
+
+const snags = [
+	'The wrong wallet was linked',
+	'A DAC step is still incomplete',
+	'Discord approval and on-chain DAC membership are not the same thing',
+	'A role has not been re-evaluated yet',
+];
+---
+
+<div class="home not-content">
+	<header>
+		<div class="copy">
+			<h1 id="_top"><span>Link your wallet.</span> <span>Verify your role.</span> <span>Unlock the galaxy.</span></h1>
+			<p>{summary}</p>
+			<div class="actions">
+				<a class="primary" href="/core/getting-started/">Get started</a>
+				<a href="/core/about-astralpass/">What is AstralPass?</a>
+			</div>
+		</div>
+		<Mark />
+	</header>
+	<div class="sheet">
+		{
+			topics.map((topic, i) => (
+				<section style={`--line: var(--ap-line-${i + 1})`}>
+					<h2>{topic.label}</h2>
+					<ul>
+						{topic.pages.map((page) => (
+							<li>
+								<a href={page.href}>{page.label}</a>
+								<p>{page.description}</p>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+		<section style="--line: var(--ap-line-1)">
+			<h2>Something not working?</h2>
+			<div class="snags">
+				<p>Most questions come down to one of these:</p>
+				<ul>{snags.map((snag) => <li>{snag}</li>)}</ul>
+				<a href="/core/troubleshooting/">Go to Troubleshooting</a>
+			</div>
+		</section>
+	</div>
+</div>
+
+<style>
+	.home {
+		--gutter: max(clamp(1.25rem, 6vw, 6rem), (100% - 80rem) / 2);
+		display: flex; flex-direction: column; min-height: calc(100vh - var(--sl-nav-height)); background: var(--ap-hero);
+	}
+	header { position: relative; overflow: hidden; padding: clamp(2.5rem, 7vw, 6rem) var(--gutter) clamp(3rem, 8vw, 7rem); color: var(--ap-hero-text); }
+	.copy { position: relative; z-index: 1; max-width: 46rem; }
+	h1 { font-family: 'MicrogrammaExt', sans-serif; font-size: clamp(1.35rem, 7vw, 3.5rem); line-height: 1.16; letter-spacing: 0; color: #ffffff; }
+	h1 span { display: block; }
+	header p { max-width: 36rem; margin-top: 1.5rem; font-size: 1.1875rem; line-height: 1.6; }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+	.actions a { padding: 0.75rem 1.35rem; border-radius: 0.6rem; font-weight: 700; text-decoration: none; color: #ffffff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5); }
+	.actions a:hover { background: rgb(255 255 255 / 0.12); }
+	.actions .primary { background: #00ffaa; color: #0b1f2a; box-shadow: none; }
+	.actions .primary:hover { background: #a5ffdf; }
+	header a:focus-visible { outline-color: #ffffff; }
+	header :global(.mark) { position: absolute; width: clamp(20rem, 52vw, 50rem); right: -6vw; top: 1.5rem; color: var(--ap-hero-mark); }
+	.sheet { position: relative; flex: 1; padding: clamp(0.75rem, 2vw, 1.5rem) var(--gutter) 4rem; background: var(--ap-sheet); border-radius: 1.5rem 1.5rem 0 0; }
+	section { display: grid; gap: 1.25rem 2.5rem; padding-block: 2.25rem; }
+	section + section { border-top: 1px solid var(--ap-line); }
+	h2 { font-size: 1.25rem; line-height: 1.35; font-weight: 800; }
+	ul { list-style: none; padding: 0; display: grid; gap: 1.6rem 2.5rem; }
+	section a { font-size: 1.125rem; font-weight: 700; color: var(--line); text-decoration: none; }
+	section a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+	li p { margin-top: 0.2rem; font-size: 1rem; line-height: 1.5; color: var(--ap-soft); text-wrap: pretty; }
+	.snags ul { list-style: disc; padding-inline-start: 1.2rem; gap: 0.35rem; margin-block: 0.75rem 1rem; }
+	@media (max-width: 50rem) { header :global(.mark) { opacity: 0.6; } }
+	@media (min-width: 40rem) { section > ul { grid-template-columns: 1fr 1fr; } }
+	@media (min-width: 60rem) { section { grid-template-columns: 14rem 1fr; } }
+</style>

@@ -2,24 +2,43 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { remarkMermaid } from './src/plugins/remark-mermaid.mjs';
-import logoDark from './src/assets/logo-white.png';
-import logoLight from './src/assets/logo-color.png';
+import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs';
+
+const site = 'https://docs.astralpass.com';
 
 export default defineConfig({
-	site: 'https://docs.astralpass.com',
-	markdown: { remarkPlugins: [remarkMermaid] },
+	site,
+	markdown: { remarkPlugins: [remarkMermaid], rehypePlugins: [[rehypeExternalLinks, { site }]] },
 	integrations: [
 		starlight({
 			disable404Route: true,
 			title: 'AstralPass Docs',
 			description:
 				'Learn how AstralPass connects Discord, Solana wallets, and Star Atlas identities to make community access easier and more reliable.',
-			logo: {
-				dark: logoDark,
-				light: logoLight,
-				alt: 'AstralPass',
-			},
+			logo: { src: './src/assets/logo-white.svg', alt: 'AstralPass' },
 			customCss: ['./src/styles/custom.css'],
+			components: { Hero: './src/components/Home.astro', SocialIcons: './src/components/SocialIcons.astro' },
+			expressiveCode: {
+				styleOverrides: {
+					borderRadius: 'var(--ap-radius)',
+					borderColor: 'var(--ap-line)',
+					codeBackground: 'var(--ap-code)',
+					codeFontSize: '0.875rem',
+					frames: {
+						frameBoxShadowCssValue: 'none',
+						editorBackground: 'var(--ap-code)',
+						terminalBackground: 'var(--ap-code)',
+						editorTabBarBackground: 'var(--ap-code)',
+						editorActiveTabBackground: 'transparent',
+						editorActiveTabIndicatorTopColor: 'transparent',
+						editorActiveTabIndicatorBottomColor: 'var(--ap-accent)',
+						editorTabBarBorderBottomColor: 'var(--ap-line)',
+						terminalTitlebarBackground: 'var(--ap-code)',
+						terminalTitlebarBorderBottomColor: 'transparent',
+						terminalTitlebarDotsOpacity: '0',
+					},
+				},
+			},
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/AstralPass/astralpass-docs' }],
 			head: [{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: '/brand/favicon.png' } }],
 			sidebar: [
