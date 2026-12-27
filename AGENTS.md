@@ -28,6 +28,7 @@ Avoid:
 Current primary sections:
 - `src/content/docs/core/`
 - `src/content/docs/star-atlas/`
+- `src/content/docs/websites/` (for developers who add AstralPass login to their own website)
 
 Keep the navigation shallow and understandable.
 If adding pages, prefer expanding these sections before inventing many new top-level groups.

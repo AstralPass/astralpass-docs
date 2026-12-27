@@ -1,12 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import mermaid from 'astro-mermaid';
 import logoDark from './src/assets/logo-white.png';
 import logoLight from './src/assets/logo-color.png';
 
 export default defineConfig({
 	site: 'https://docs.astralpass.com',
 	integrations: [
+		// Must come before Starlight, which would otherwise show the diagram as a code block.
+		mermaid({ autoTheme: true }),
 		starlight({
 			disable404Route: true,
 			title: 'AstralPass Docs',
@@ -46,6 +49,10 @@ export default defineConfig({
 						},
 						{ label: 'Glossary', slug: 'star-atlas/glossary' },
 					],
+				},
+				{
+					label: 'For Website Owners',
+					items: [{ label: 'Add AstralPass Login', slug: 'websites/add-astralpass-login' }],
 				},
 			],
 		}),

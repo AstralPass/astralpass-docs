@@ -12,6 +12,7 @@ Production domain:
 - Astro
 - Starlight
 - static output for Cloudflare Pages
+- Mermaid diagrams in ```` ```mermaid ```` code blocks (`astro-mermaid`)
 
 ## Project structure
 
@@ -26,6 +27,7 @@ Production domain:
 │   │   └── docs/              # documentation content
 │   │       ├── core/
 │   │       ├── star-atlas/
+│   │       ├── websites/      # OAuth guide for third-party websites
 │   │       └── index.mdx
 │   ├── pages/
 │   │   └── 404.astro          # custom 404 page
@@ -53,6 +55,9 @@ Production domain:
 - Joining a DAC On-Chain
 - DAC Membership and Discord Roles
 - Glossary
+
+### For Website Owners
+- Add AstralPass Login to Your Website
 
 ## Commands
 
