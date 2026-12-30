@@ -17,7 +17,7 @@ Think of your website as a club, and AstralPass as the membership desk next door
 4. The visitor brings you the ticket. You call the desk: "Is this ticket real?"
 5. The desk says yes, and you let the visitor in.
 
-You never see their Discord password or their wallets. You only learn that they are allowed in.
+You never see their Discord password. Normally you only learn that they are allowed in. If your website needs more, such as their Discord name, you can [ask for it](#ask-for-more-information).
 
 This way of working is called **OAuth 2.0**. It is the same idea behind buttons like "Sign in with Google". Here is the same story with the real names:
 
@@ -76,6 +76,7 @@ Send this to the AstralPass admin:
 - **Your callback URL.** For example `https://example.com/oauth/callback`. To test on your own computer, also ask for `http://localhost:3000/oauth/callback`.
 - **Who may come in.** For example, "everyone with the Verified role in our Discord server".
 - **Where people can get help** if they are refused. This is optional.
+- **What else you want to know** about your visitors, if anything. See [Ask for more information](#ask-for-more-information).
 
 You get three things back: a **client ID**, a **client secret**, and an **app ID**. The app ID stands for your list of requirements.
 
@@ -256,7 +257,7 @@ Then you may only need these settings:
 | Authorization URL | `https://login.astralpass.com/oauth/authorize` |
 | Token URL | `https://login.astralpass.com/oauth/token` |
 | User info URL | `https://login.astralpass.com/oauth/userinfo` |
-| Scope | `astralpass.identity` |
+| Scope | `astralpass.identity`, plus [anything else you ask for](#ask-for-more-information) |
 | Response type | `code` |
 | PKCE | Required, method `S256` |
 | Client authentication | HTTP Basic (`client_secret_basic`) |
@@ -345,7 +346,64 @@ AstralPass answers "Who is this?" with:
 
 - **If you get this answer, the visitor may come in.** People who don't meet your requirements never get this far.
 - **`sub` is the visitor's ID on your website.** It is the same every time they log in, so you can use it to remember their settings. Other websites get a different ID for the same person.
-- **You don't get** their Discord name, wallets, or email address. If you want a name to show, ask the visitor.
+- **You don't get** their Discord name or wallets, unless you ask for them. You never get their email address.
+
+## Ask for more information
+
+Would you like to greet visitors by name, or show their Player Profiles? Then ask for it with a **scope**. That is a word you add to the login, which says what you want to know:
+
+| Scope | What you get | Field in the answer |
+| --- | --- | --- |
+| `astralpass.identity` | The visitor's ID on your website. Always needed. | `sub` |
+| `astralpass.discord` | Their Discord name and picture | `discord` |
+| `astralpass.wallets` | The addresses of all their linked wallets | `wallets` |
+| `astralpass.profiles.verified` | Star Atlas Player Profiles from their linked wallets: address, name and faction | `verified_profiles` |
+| `astralpass.profiles.unverified` | Player Profiles they typed in themselves: address and type | `unverified_profiles` |
+
+Want both kinds of Player Profile? `astralpass.profiles` is short for the last two. You still get two separate lists.
+
+To use it:
+
+1. **Tell the AstralPass admin which scopes you need.** Your website can only ask for scopes it is registered for.
+2. **Add them to the login**, with a space in between. In the example, change the `scope` line in step 1:
+
+   ```js
+   scope: 'astralpass.identity astralpass.discord astralpass.profiles',
+   ```
+
+3. **Read the extra fields** from the same answer. In the example, that is `user` in step 4. Save what you need in your own session.
+
+With every scope, the answer looks like this:
+
+```json
+{
+	"sub": "v2_Jx3…",
+	"app_id": "your-app-id",
+	"scope": "astralpass.identity astralpass.discord astralpass.wallets astralpass.profiles.verified astralpass.profiles.unverified",
+	"discord": {
+		"username": "pilot",
+		"global_name": "Pilot One",
+		"avatar_url": "https://cdn.discordapp.com/avatars/…"
+	},
+	"wallets": ["7xKX…"],
+	"verified_profiles": [{ "address": "9aBc…", "name": "Ace", "faction": "oni" }],
+	"unverified_profiles": [{ "address": "3dEf…", "type": "C4 PTR" }]
+}
+```
+
+`global_name`, `avatar_url` and the `name` of a profile can be `null`. A list can be empty.
+
+### What your visitors see
+
+AstralPass lists everything you ask for **before** the visitor signs in, at every login. They agree to the whole list or don't sign in. So ask only for what you really use: a long list scares people away.
+
+### Good to know
+
+- **An unverified profile proves nothing.** The visitor typed in the address, so it can belong to someone else. Never use it to decide what someone may do.
+- **A new wallet's profiles can take up to an hour.** Until then `verified_profiles` can be empty.
+- **Names can contain anything**, also pieces of HTML. Escape them before you show them on a page, as you would with any text from a visitor.
+- **This is personal data.** Wallets and Discord pictures can show who someone is on other websites too. Keep only what you need, and don't share it.
+- **The information is a snapshot.** You get fresh information the next time the visitor logs in.
 
 ## How long should someone stay logged in?
 
@@ -371,8 +429,10 @@ Sometimes AstralPass sends a visitor back with an `error` instead of a `code`:
 | --- | --- |
 | `Unknown client` | The client ID is wrong, or your website isn't registered yet. |
 | `Redirect URI is not exactly registered` | Your callback URL is not exactly the one you registered. Look at `http` or `https`, `www`, the port number, and a slash at the end. |
+| `invalid_scope` | You ask for a scope that your website isn't registered for, that is misspelled, or you left out `astralpass.identity`. |
 | `invalid_client` | The client secret is wrong, or was not sent with HTTP Basic. |
 | `invalid_grant` | The code was already used, is older than 60 seconds, or doesn't belong to this login. Start a new login. |
+| Status `503` from the user info URL | AstralPass couldn't get everything the visitor agreed to share. Try again in a moment, with the same access token. It works for 5 minutes. |
 
 ## Before you go live
 
@@ -385,7 +445,7 @@ You can see it working on [demo.astralpass.com](https://demo.astralpass.com). Th
 
 ## Using an AI agent?
 
-Copy this to your coding agent, and change the last two lines:
+Copy this to your coding agent, and change the last three lines:
 
 ```text
 Add "Login with AstralPass" to my website. Follow this guide exactly:
@@ -400,8 +460,10 @@ Rules:
 - Check that session on the server for every protected page and API route.
 - On access_denied, show a message. Do not restart the login automatically.
 - Do not use OpenID Connect, ID tokens, discovery or refresh tokens. AstralPass does not have them.
+- Ask only for the scopes listed below. Escape names before showing them, and never treat unverified_profiles as proof of anything.
 - Read the client ID, client secret, app ID and callback URL from environment variables. Ask me for them, and never make them up.
 
 When someone is not logged in: show the login button first (or: send them straight to the login)
 Protect these pages: /members
+Scopes: astralpass.identity
 ```
