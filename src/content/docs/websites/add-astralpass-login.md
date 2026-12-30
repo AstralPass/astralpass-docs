@@ -400,7 +400,7 @@ AstralPass lists everything you ask for **before** the visitor signs in, at ever
 ### Good to know
 
 - **An unverified profile proves nothing.** The visitor typed in the address, so it can belong to someone else. Never use it to decide what someone may do.
-- **A new wallet's profiles can take up to an hour.** Until then `verified_profiles` can be empty.
+- **Verified profiles can lag behind.** After someone links a new wallet, its profiles can take up to an hour to appear. A profile that was moved to another wallet can stay in the list for about two hours.
 - **Names can contain anything**, also pieces of HTML. Escape them before you show them on a page, as you would with any text from a visitor.
 - **This is personal data.** Wallets and Discord pictures can show who someone is on other websites too. Keep only what you need, and don't share it.
 - **The information is a snapshot.** You get fresh information the next time the visitor logs in.
