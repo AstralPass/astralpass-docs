@@ -359,8 +359,9 @@ Would you like to greet visitors by name, or show their Player Profiles? Then as
 | `astralpass.wallets` | The addresses of all their linked wallets | `wallets` |
 | `astralpass.profiles.verified` | Star Atlas Player Profiles from their linked wallets: address, name and faction | `verified_profiles` |
 | `astralpass.profiles.unverified` | Player Profiles they typed in themselves: address and type | `unverified_profiles` |
+| `astralpass.lockers` | Their POLIS and ATLAS Lockers | `lockers` |
 
-Want both kinds of Player Profile? `astralpass.profiles` is short for the last two. You still get two separate lists.
+Want both kinds of Player Profile? `astralpass.profiles` is short for both. You still get two separate lists.
 
 To use it:
 
@@ -373,29 +374,114 @@ To use it:
 
 3. **Read the extra fields** from the same answer. In the example, that is `user` in step 4. Save what you need in your own session.
 
-With every scope, the answer looks like this:
+### What the answer looks like
+
+With every scope, you get this:
 
 ```json
 {
 	"sub": "v2_Jx3…",
 	"app_id": "your-app-id",
-	"scope": "astralpass.identity astralpass.discord astralpass.wallets astralpass.profiles.verified astralpass.profiles.unverified",
+	"scope": "astralpass.identity astralpass.discord …",
 	"discord": {
 		"username": "pilot",
 		"global_name": "Pilot One",
 		"avatar_url": "https://cdn.discordapp.com/avatars/…"
 	},
 	"wallets": ["7xKX…"],
-	"verified_profiles": [{ "address": "9aBc…", "name": "Ace", "faction": "oni" }],
-	"unverified_profiles": [{ "address": "3dEf…", "type": "C4 PTR" }]
+	"verified_profiles": [
+		{ "address": "9aBc…", "name": "Ace", "faction": "oni" }
+	],
+	"unverified_profiles": [
+		{ "address": "3dEf…", "type": "C4 PTR" }
+	],
+	"lockers": {
+		"polis": [
+			{
+				"wallet": "7xKX…",
+				"locked": 10000,
+				"voting_power": 59988.93,
+				"unlocks_at": "2029-12-30T11:06:34.000Z",
+				"expired": false
+			}
+		],
+		"atlas": [
+			{
+				"wallet": "7xKX…",
+				"staked": 26000,
+				"active_stake": 26000,
+				"pending_rewards": 1.5,
+				"estimated_daily_rewards": 0.025,
+				"unstaked_at": null
+			}
+		]
+	}
 }
 ```
 
-`global_name`, `avatar_url` and the `name` of a profile can be `null`. A list can be empty.
+You only get the fields you asked for. The first three are always there. A list is empty (`[]`) when there is nothing to show.
+
+**Always**
+
+| Field | What it is |
+| --- | --- |
+| `sub` | The visitor's ID on your website. |
+| `app_id` | Your app ID. Check that it is yours. |
+| `scope` | The scopes you got, with spaces in between. Shorthands are written out. |
+
+**`discord`**
+
+| Field | What it is |
+| --- | --- |
+| `username` | Their Discord username. |
+| `global_name` | The name Discord shows, or `null` if they didn't set one. |
+| `avatar_url` | The address of their picture, or `null` if they have none. |
+
+**`wallets`** is a list of Solana addresses.
+
+**`verified_profiles`**
+
+| Field | What it is |
+| --- | --- |
+| `address` | The address of the Player Profile. |
+| `name` | The player's name, or `null` if it is unknown. |
+| `faction` | `mud`, `oni`, `ustur` or `unaligned`. |
+
+**`unverified_profiles`**
+
+| Field | What it is |
+| --- | --- |
+| `address` | The address the visitor typed in. |
+| `type` | What it is for, such as `C4 PTR`. |
+
+There is no name or faction here, because AstralPass only knows what the visitor typed in.
+
+**`lockers`** has two lists, `polis` and `atlas`. The whole field is `null` when Star Atlas can't be reached. That doesn't mean that the visitor has no Lockers.
+
+| Field in `polis` | What it is |
+| --- | --- |
+| `wallet` | The wallet this Locker belongs to. |
+| `locked` | The number of POLIS locked. |
+| `voting_power` | Their voting power right now. |
+| `unlocks_at` | When the lock ends. |
+| `expired` | `true` when the lock has ended. |
+
+| Field in `atlas` | What it is |
+| --- | --- |
+| `wallet` | The wallet this Locker belongs to. |
+| `staked` | The number of ATLAS in the Locker. |
+| `active_stake` | The part of it that counts right now. |
+| `pending_rewards` | Rewards they can still claim, in POLIS. |
+| `estimated_daily_rewards` | Expected rewards per day, in POLIS. |
+| `unstaked_at` | When they started a withdrawal, or `null`. |
 
 ### What your visitors see
 
-AstralPass lists everything you ask for **before** the visitor signs in, at every login. They agree to the whole list or don't sign in. So ask only for what you really use: a long list scares people away.
+AstralPass always shows what your website receives **before** the visitor signs in, at every login. If you ask for nothing extra, it says "Absolutely nothing", and mentions the private ID.
+
+Some information gives away more than you would think. A Player Profile, for example, leads to the wallet that owns it. AstralPass tells your visitors that too.
+
+They agree to the whole list or don't sign in. So ask only for what you really use: a long list scares people away.
 
 ### Good to know
 
