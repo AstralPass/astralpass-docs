@@ -477,7 +477,7 @@ There is no name or faction here, because AstralPass only knows what the visitor
 
 ### What your visitors see
 
-AstralPass always shows what your website receives **before** the visitor signs in, at every login. If you ask for nothing extra, it says "Absolutely nothing", and mentions the private ID.
+AstralPass always shows what your website receives **before** the visitor signs in, at every login. If you ask for nothing extra, it says "Absolutely nothing", and mentions that your website learns two things: that they passed your access check, and their private ID.
 
 Some information gives away more than you would think. A Player Profile, for example, leads to the wallet that owns it. AstralPass tells your visitors that too.
 
